@@ -1,0 +1,3 @@
+mistralai # This package is used to interact with the Mistral API.
+python-dotenv # This package is used to load the API key from a .env file.
+datauri # This package is used to process the image data and save them into files.
