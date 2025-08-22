@@ -63,3 +63,33 @@ def summarize_paper(paper_url: str):
         model="mistral-small-latest", messages=messages
     )
     return chat_response.choices[0].message.content
+
+st.title("📑 Research Paper Analyzer")
+st.write("Extracts text, images, and generates a summary from research papers.")
+
+paper_url = st.text_input("Enter Research Paper URL (PDF):", 
+                          value="https://arxiv.org/pdf/2310.06825")
+
+if st.button("Analyze Paper"):
+    with st.spinner("Running OCR... This may take a moment."):
+        ocr_result = run_ocr(paper_url)
+
+    st.success(f"Processed {len(ocr_result.pages)} pages")
+
+    # Show first page preview
+    st.subheader("OCR Text Preview (Page 1)")
+    st.text_area("Extracted Text:", ocr_result.pages[0].markdown[:2000], height=300)
+
+    # Save & display images
+    st.subheader("Extracted Figures")
+    for page in ocr_result.pages:
+        for img in page.images:
+            img_path = save_image(img)
+            st.image(str(img_path))
+
+    # Generate summary
+    with st.spinner("Generating summary..."):
+        summary = summarize_paper(paper_url)
+
+    st.subheader("Plain-English Summary")
+    st.write(summary)
